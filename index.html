@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="de" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHOI – Studienorientierung</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#eef6ff',
+                            100: '#d9eaff',
+                            500: '#0066ff',
+                            600: '#0052cc',
+                            700: '#003d99',
+                        },
+                        navy: {
+                            800: '#112240',
+                            900: '#0a192f',
+                            950: '#020c1b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-pattern {
+            background-color: #0a192f;
+            background-image: radial-gradient(rgba(0, 102, 255, 0.15) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        #crossword-grid {
+            display: grid;
+            gap: 2px;
+            width: max-content;
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) {
+            #crossword-grid {
+                gap: 3px;
+            }
+        }
+        .cw-cell {
+            width: var(--cell-size, 26px);
+            height: var(--cell-size, 26px);
+            min-width: var(--cell-size, 26px);
+            min-height: var(--cell-size, 26px);
+            position: relative;
+            box-sizing: border-box;
+        }
+        .cw-cell-empty {
+            background-color: rgba(30, 41, 59, 0.35);
+            border-radius: 0.35rem;
+        }
+        .cw-input {
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 2px 0 0 0;
+            margin: 0;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: 800;
+            font-size: clamp(0.72rem, calc(var(--cell-size, 26px) * 0.44), 0.95rem);
+            line-height: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.35rem;
+            box-sizing: border-box;
+            transition: all 0.15s ease;
+            caret-color: #0066ff;
+        }
+        .cw-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #0066ff;
+            background-color: #eef6ff;
+            z-index: 20;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -15px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confetti-fall linear forwards;
+        }
+        @keyframes credits-scroll {
+            0% {
+                transform: translateY(240px);
+            }
+            100% {
+                transform: translateY(-100%);
+            }
+        }
+        .credits-roll {
+            animation: credits-scroll 14s linear forwards;
+            will-change: transform;
+        }
+        .credits-stage:hover .credits-roll {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-ocean-500 selection:text-white">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-navy-900 text-ocean-400 flex items-center justify-center shadow-md shadow-navy-900/10">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-2xl tracking-tight text-navy-900">AHOI</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-600 border border-ocean-200">Studienorientierung</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Website für das Thema Studienorientierung</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-2">
+                <a href="#pdf-section" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    PDF-Materialien
+                </a>
+                <a href="#crossword-section" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ocean-50 text-ocean-700 hover:bg-ocean-100 border border-ocean-200 transition">
+                    Kreuzworträtsel
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== TOAST BENACHRICHTIGUNGEN ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== HAUPTBEREICH ==================== -->
+    <main class="flex-1">
+
+        <!-- Intro-Banner -->
+        <section class="hero-pattern text-white relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-ocean-100 text-xs font-semibold mb-4">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-ocean-400"></i>
+                            <span>Informationen zur Studienorientierung</span>
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight mb-3">
+                            Der passende Kurs für deine Informationen für dein Wunschstudium
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                            Willkommen bei <strong class="text-white">der Gruppe AHOI</strong>! Entdecke unsere Info-PDFs und teste dein Wissen rund ums Studium im interaktiven Kreuzworträtsel.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                        <a href="#pdf-section" class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-ocean-500 hover:bg-ocean-600 text-white font-semibold text-sm shadow-lg shadow-ocean-500/25 transition">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                            <span>4 Info-PDFs ansehen</span>
+                        </a>
+                        <a href="#crossword-section" class="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-sm font-medium transition">
+                            <i data-lucide="grid" class="w-4 h-4"></i>
+                            <span>Zum Kreuzworträtsel</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4 PDF-PLACEHOLDER SEKTION ==================== -->
+        <section id="pdf-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold mb-2">
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                    <span>Informationsmaterialien</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">
+                    PDF-Dokumente zur Studienorientierung
+                </h2>
+                <p class="text-slate-500 text-sm mt-1">
+                    4 vorbereitete PDF-Platzhalter – tippe auf ein Dokument, um es direkt im PDF-Viewer zu öffnen.
+                </p>
+            </div>
+
+            <!-- 4 PDF-Karten Grid -->
+            <div id="pdf-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Dynamisch gerendert -->
+            </div>
+        </section>
+
+        <!-- ==================== INTERAKTIVES KREUZWORTRÄTSEL ==================== -->
+        <section id="crossword-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-8 lg:p-10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200 text-xs font-bold mb-2">
+                            <i data-lucide="puzzle" class="w-3.5 h-3.5"></i>
+                            <span>Interaktives Quiz</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">
+                            Studienorientierungs-Kreuzworträtsel
+                        </h2>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                            Sobald du ein Wort vollständig eingetragen hast, siehst du sofort, welche Buchstaben stimmen.
+                        </p>
+                    </div>
+
+                    <!-- Steuerungs-Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="revealHintLetter()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+                            <span>Zufalls-Tipp</span>
+                        </button>
+                        <button onclick="openCreditsModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 border border-ocean-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-ocean-600"></i>
+                            <span>Mitwirkende</span>
+                        </button>
+                        <button onclick="resetCrossword()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Neu starten</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aktiver Hinweis Banner -->
+                <div id="active-clue-banner" class="mb-6 p-3.5 sm:p-4 rounded-2xl bg-ocean-50/80 border border-ocean-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span id="active-clue-badge" class="px-2.5 py-1 rounded-lg bg-ocean-600 text-white text-xs font-extrabold shrink-0">
+                            1 Waagerecht
+                        </span>
+                        <p id="active-clue-text" class="text-xs sm:text-sm font-semibold text-navy-900">
+                            Klicke auf ein Feld im Gitter oder einen Hinweis, um zu starten.
+                        </p>
+                    </div>
+                    <button onclick="toggleActiveDirection()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-ocean-700 border border-ocean-200 text-xs font-bold shrink-0 transition cursor-pointer">
+                        Richtung wechseln
+                    </button>
+                </div>
+
+                <!-- Gitter & Hinweise Layout -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <!-- Kreuzworträtsel-Gitter -->
+                    <div id="crossword-scroll-wrapper" class="xl:col-span-7 bg-slate-900 rounded-2xl p-3 sm:p-5 overflow-x-auto shadow-inner">
+                        <div id="crossword-grid" aria-label="Kreuzworträtsel Gitter">
+                            <!-- Dynamisch gerendertes Gitter -->
+                        </div>
+                        <p class="text-[11px] text-slate-400 text-center mt-3">
+                            Tipp: Tippe doppelt auf ein Kreuzungsfeld, um zwischen Waagerecht und Senkrecht zu wechseln.
+                        </p>
+                    </div>
+
+                    <!-- Hinweise (Waagerecht & Senkrecht) -->
+                    <div class="xl:col-span-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4">
+                        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+                            <h3 class="font-display font-extrabold text-sm uppercase tracking-wider text-ocean-700 mb-3 flex items-center gap-2">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                <span>Waagerecht</span>
+                            </h3>
+                            <ul id="clues-across" class="space-y-2 text-xs sm:text-sm"></ul>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+                            <h3 class="font-display font-extrabold text-sm uppercase tracking-wider text-ocean-700 mb-3 flex items-center gap-2">
+                                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                <span>Senkrecht</span>
+                            </h3>
+                            <ul id="clues-down" class="space-y-2 text-xs sm:text-sm"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-navy-900">
+                <i data-lucide="compass" class="w-4 h-4 text-ocean-500"></i>
+                <span>AHOI – eine Website, erstellt von Schülern für Schüler</span>
+            </div>
+            <p>Informationswebsite für die Studienorientierung</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: PDF-VIEWER ==================== -->
+    <div id="pdf-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-xs" onclick="if(event.target === this) closePdfModal()">
+        <div class="bg-white rounded-3xl max-w-4xl w-full h-[85vh] flex flex-col p-4 sm:p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <h3 id="pdf-viewer-title" class="font-display text-base sm:text-lg font-bold text-navy-900 truncate">
+                        PDF Dokument
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="pdf-external-link" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">In neuem Tab öffnen</span>
+                    </a>
+                    <button onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 w-full bg-slate-100 rounded-2xl overflow-hidden mt-4 border border-slate-200">
+                <iframe id="pdf-viewer-frame" src="" class="w-full h-full border-none" title="PDF Viewer"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MITWIRKENDE ANIMATION (CREDITS) ==================== -->
+    <div id="credits-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/90 backdrop-blur-sm" onclick="if(event.target === this) closeCreditsModal()">
+        <div class="bg-navy-900 border border-white/15 text-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative flex flex-col">
+            <button onclick="closeCreditsModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-4 shrink-0">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold mb-2">
+                    <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                    <span>Kreuzworträtsel gemeistert!</span>
+                </div>
+                <h3 class="font-display text-2xl font-extrabold tracking-tight">Mitwirkende</h3>
+            </div>
+
+            <!-- Durchlaufende Kino-Credits -->
+            <div class="credits-stage relative w-full h-64 rounded-2xl bg-navy-950/80 border border-white/10 overflow-hidden px-6 shrink-0">
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-navy-950 to-transparent z-10"></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-navy-950 to-transparent z-10"></div>
+
+                <div id="credits-roll-content" class="credits-roll text-center space-y-6 py-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Projektgruppe</p>
+                        <p class="text-xl font-extrabold text-white mt-0.5">Gruppe AHOI</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Website erstellt & umgesetzt von</p>
+                        <p class="text-base font-bold text-white mt-0.5">Jeremy</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Informationen zusammengestellt von</p>
+                        <p class="text-sm font-semibold text-slate-200 mt-0.5">Tjorben</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Informationen gesammelt von</p>
+                        <p class="text-sm font-semibold text-slate-200 mt-0.5">Florian, Jan, Fabian, Jaymian, Hannes & Karl</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Website-Ideen von</p>
+                        <p class="text-sm font-semibold text-slate-200 mt-0.5">Hannes</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Kreuzworträtsel von</p>
+                        <p class="text-sm font-semibold text-slate-200 mt-0.5">Karl</p>
+                    </div>
+                    <div class="pt-2">
+                        <p class="text-xs text-emerald-300 font-bold">Vielen Dank fürs Mitmachen & viel Erfolg bei den anderen Gruppen!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
+                <button onclick="replayCreditsAnimation()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Animation wiederholen</span>
+                </button>
+                <button onclick="closeCreditsModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-ocean-500 hover:bg-ocean-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center cursor-pointer">
+                    Schließen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // 1. KONFIGURATION DER 4 PDF-PLACEHOLDER
+        // Ersetze hier einfach 'pdfUrl' (z. B. 'pdfs/mein-dokument.pdf'), Titel & Text!
+        // =========================================================================
+        const DEFAULT_PDF_SLOTS = [
+            {
+                id: 'pdf-1',
+                slotNumber: 1,
+                title: 'Placeholder PDF 1 – Studienwahl-Leitfaden',
+                category: 'Orientierung',
+                description: 'Platzhalter für dein erstes PDF-Dokument (z. B. Übersicht zu Studienwahl-Tests und Interessenprofilen).',
+                pdfUrl: 'pdfsstudienwah4l.pdf',
+                fileName: 'pdfsstudienwah4l.pdf'
+            },
+            {
+                id: 'pdf-2',
+                slotNumber: 2,
+                title: 'Placeholder PDF 2 – Studiengänge & Abschlüsse',
+                category: 'Studiengänge',
+                description: 'Platzhalter für dein zweites PDF-Dokument (z. B. Unterschiede zwischen Universität, Fachhochschule, Bachelor und Master).',
+                pdfUrl: 'pdfsstudienwah3l.pdf',
+                fileName: 'pdfsstudienwah3l.pdf'
+            },
+            {
+                id: 'pdf-3',
+                slotNumber: 3,
+                title: 'Placeholder PDF 3 – Bewerbung, Fristen & NC',
+                category: 'Bewerbung',
+                description: 'Platzhalter für dein drittes PDF-Dokument (z. B. Schritt-für-Schritt-Checkliste für deine Hochschulbewerbung).',
+                pdfUrl: 'pdfsstudienwahl.pdf',
+                fileName: 'pdfsstudienwahl.pdf'
+            },
+            {
+                id: 'pdf-4',
+                slotNumber: 4,
+                title: 'Placeholder PDF 4 – Finanzierung & Campusleben',
+                category: 'Finanzierung',
+                description: 'Platzhalter für dein viertes PDF-Dokument (z. B. Infos zu BAföG, Stipendien, Praktika und Campus-Alltag).',
+                pdfUrl: 'placeholderpdf1.pdf',
+                fileName: 'placeholderpdf1.pdf'
+            }
+        ];
+
+        // Erzeugt eine echte kleine Vorschau-PDF, solange 'pdfUrl' noch leer ist
+        function buildPlaceholderPdfBlobUrl(slot) {
+            const sanitize = (str) => str
+                .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+                .replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+                .replace(/[^\x20-\x7E]/g, '-');
+
+            const line1 = `AHOI Studienorientierung - Placeholder PDF ${slot.slotNumber}`;
+            const line2 = sanitize(slot.title);
+            const line3 = 'Dieses Dokument ist ein Platzhalter.';
+            const line4 = 'Du kannst es in DEFAULT_PDF_SLOTS (pdfUrl) durch deine eigene PDF ersetzen.';
+
+            const streamContent = `BT
+/F1 18 Tf 50 740 Td (${line1}) Tj
+/F1 14 Tf 0 -32 Td (${line2}) Tj
+/F1 11 Tf 0 -30 Td (${line3}) Tj
+0 -20 Td (${line4}) Tj
+ET`;
+
+            const objects = [
+                '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+                '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+                '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+                `4 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj\n`,
+                '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+            ];
+
+            let pdf = '%PDF-1.4\n';
+            const offsets = [0];
+            for (const obj of objects) {
+                offsets.push(pdf.length);
+                pdf += obj;
+            }
+            const xrefOffset = pdf.length;
+            pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+            for (let i = 1; i <= objects.length; i++) {
+                pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            }
+            pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+            const blob = new Blob([pdf], { type: 'application/pdf' });
+            return URL.createObjectURL(blob);
+        }
+
+        function renderPdfCards() {
+            const grid = document.getElementById('pdf-cards-grid');
+            grid.innerHTML = DEFAULT_PDF_SLOTS.map(slot => {
+                const isCustom = Boolean(slot.pdfUrl && slot.pdfUrl.trim() !== '');
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 text-xs font-semibold border border-ocean-100">
+                                    ${slot.category}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isCustom ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                                    ${isCustom ? 'Eigene PDF' : `Placeholder ${slot.slotNumber}`}
+                                </span>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="file-text" class="w-6 h-6"></i>
+                            </div>
+
+                            <h3 class="font-display text-lg font-bold text-navy-900 mb-2 group-hover:text-ocean-600 transition">
+                                ${slot.title}
+                            </h3>
+                            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed mb-6">
+                                ${slot.description}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <button onclick="openPdfModal('${slot.id}')" class="w-full py-3 px-4 rounded-xl bg-navy-900 hover:bg-ocean-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                <span>PDF öffnen</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openPdfModal(slotId) {
+            const slot = DEFAULT_PDF_SLOTS.find(s => s.id === slotId);
+            if (!slot) return;
+
+            const targetUrl = (slot.pdfUrl && slot.pdfUrl.trim() !== '')
+                ? slot.pdfUrl
+                : buildPlaceholderPdfBlobUrl(slot);
+
+            document.getElementById('pdf-viewer-title').innerText = slot.title;
+            document.getElementById('pdf-viewer-frame').src = targetUrl;
+            document.getElementById('pdf-external-link').href = targetUrl;
+
+            const modal = document.getElementById('pdf-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-viewer-frame').src = '';
+            const modal = document.getElementById('pdf-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 2. KREUZWORTRÄTSEL-LOGIK (ALLE 10 BEGRIFFE)
+        // =========================================================================
+        const RAW_CLUES = [
+            { answer: 'CAMPUS', clue: 'Gelände, auf dem sich Gebäude einer Hochschule befinden' },
+            { answer: 'SEMESTER', clue: 'Zeitraum, in den ein Studienjahr eingeteilt ist' },
+            { answer: 'VORLESUNG', clue: 'Lehrveranstaltung, bei der ein Thema erklärt wird' },
+            { answer: 'STUDIENPLATZ', clue: 'Platz, den man für ein Studium erhält' },
+            { answer: 'BACHELOR', clue: 'Erster Hochschulabschluss' },
+            { answer: 'MASTER', clue: 'Abschluss, den man nach dem Bachelor machen kann' },
+            { answer: 'PRAKTIKUM', clue: 'Zeitlich begrenzte Arbeit zum Sammeln von Berufserfahrung' },
+            { answer: 'BEWERBUNG', clue: 'Unterlagen und Vorgang, mit denen man sich um einen Studienplatz bemüht' },
+            { answer: 'NUMERUSCLAUSUS', displayAnswer: 'NUMERUS CLAUSUS', clue: 'Zulassungsbeschränkung für einen Studiengang (2 Wörter zusammengeschrieben)' },
+            { answer: 'FACHHOCHSCHULE', clue: 'Hochschule mit stärkerem Praxisbezug' }
+        ];
+
+        let cwState = {
+            rows: 0,
+            cols: 0,
+            grid: [],
+            placedWords: [],
+            userLetters: {},
+            cellStatus: {},
+            activeWordId: null,
+            activeDir: 'across',
+            activeCell: null,
+            creditsShown: false
+        };
+
+        // Baut ein kompaktes Kreuzworträtsel-Layout aus den 10 Begriffen
+        function buildCrosswordPuzzle() {
+            const sortedWords = [...RAW_CLUES].sort((a, b) => b.answer.length - a.answer.length);
+            let bestLayout = null;
+
+            for (let attempt = 0; attempt < 25; attempt++) {
+                const board = new Map();
+                const placed = [];
+                const order = attempt === 0
+                    ? sortedWords
+                    : [sortedWords[0], ...sortedWords.slice(1).sort(() => Math.random() - 0.5)];
+
+                const first = order[0];
+                for (let i = 0; i < first.answer.length; i++) {
+                    board.set(`0,${i}`, first.answer[i]);
+                }
+                placed.push({ ...first, row: 0, col: 0, dir: 'across' });
+
+                const remaining = order.slice(1);
+                let progress = true;
+                while (remaining.length > 0 && progress) {
+                    progress = false;
+                    for (let wIdx = 0; wIdx < remaining.length; wIdx++) {
+                        const candidate = remaining[wIdx];
+                        let bestSpot = null;
+
+                        for (const pWord of placed) {
+                            const tryDir = pWord.dir === 'across' ? 'down' : 'across';
+                            for (let pPos = 0; pPos < pWord.answer.length; pPos++) {
+                                for (let cPos = 0; cPos < candidate.answer.length; cPos++) {
+                                    if (pWord.answer[pPos] !== candidate.answer[cPos]) continue;
+
+                                    const crossR = pWord.dir === 'across' ? pWord.row : pWord.row + pPos;
+                                    const crossC = pWord.dir === 'across' ? pWord.col + pPos : pWord.col;
+                                    const startR = tryDir === 'across' ? crossR : crossR - cPos;
+                                    const startC = tryDir === 'across' ? crossC - cPos : crossC;
+
+                                    if (canPlaceWord(board, candidate.answer, startR, startC, tryDir)) {
+                                        let intersections = 0;
+                                        for (let k = 0; k < candidate.answer.length; k++) {
+                                            const rr = tryDir === 'across' ? startR : startR + k;
+                                            const cc = tryDir === 'across' ? startC + k : startC;
+                                            if (board.has(`${rr},${cc}`)) intersections++;
+                                        }
+                                        const score = intersections * 100 - (Math.abs(startR) + Math.abs(startC));
+                                        if (!bestSpot || score > bestSpot.score) {
+                                            bestSpot = { row: startR, col: startC, dir: tryDir, score };
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (bestSpot) {
+                            for (let k = 0; k < candidate.answer.length; k++) {
+                                const rr = bestSpot.dir === 'across' ? bestSpot.row : bestSpot.row + k;
+                                const cc = bestSpot.dir === 'across' ? bestSpot.col + k : bestSpot.col;
+                                board.set(`${rr},${cc}`, candidate.answer[k]);
+                            }
+                            placed.push({ ...candidate, row: bestSpot.row, col: bestSpot.col, dir: bestSpot.dir });
+                            remaining.splice(wIdx, 1);
+                            progress = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Falls ein Wort keinen Schnittpunkt fand, kompakt darunter platzieren
+                for (const orphan of remaining) {
+                    let maxR = 0;
+                    board.forEach((_, key) => {
+                        const r = Number(key.split(',')[0]);
+                        if (r > maxR) maxR = r;
+                    });
+                    const placeR = maxR + 2;
+                    for (let k = 0; k < orphan.answer.length; k++) {
+                        board.set(`${placeR},${k}`, orphan.answer[k]);
+                    }
+                    placed.push({ ...orphan, row: placeR, col: 0, dir: 'across' });
+                }
+
+                let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+                board.forEach((_, key) => {
+                    const [r, c] = key.split(',').map(Number);
+                    minR = Math.min(minR, r);
+                    maxR = Math.max(maxR, r);
+                    minC = Math.min(minC, c);
+                    maxC = Math.max(maxC, c);
+                });
+
+                const area = (maxR - minR + 1) * (maxC - minC + 1);
+                if (!bestLayout || area < bestLayout.area) {
+                    bestLayout = { board, placed, minR, maxR, minC, maxC, area };
+                }
+            }
+
+            const { board, placed, minR, maxR, minC, maxC } = bestLayout;
+            const rows = maxR - minR + 1;
+            const cols = maxC - minC + 1;
+            const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+
+            board.forEach((char, key) => {
+                const [r, c] = key.split(',').map(Number);
+                grid[r - minR][c - minC] = {
+                    row: r - minR,
+                    col: c - minC,
+                    solution: char,
+                    number: null,
+                    wordIds: []
+                };
+            });
+
+            const normalizedWords = placed.map((w, idx) => ({
+                ...w,
+                id: `word-${idx}`,
+                row: w.row - minR,
+                col: w.col - minC,
+                cells: []
+            }));
+
+            normalizedWords.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+
+            let clueNumber = 1;
+            const startNumberMap = new Map();
+            normalizedWords.forEach(w => {
+                const startKey = `${w.row},${w.col}`;
+                if (!startNumberMap.has(startKey)) {
+                    startNumberMap.set(startKey, clueNumber++);
+                }
+                w.number = startNumberMap.get(startKey);
+                grid[w.row][w.col].number = w.number;
+
+                for (let k = 0; k < w.answer.length; k++) {
+                    const rr = w.dir === 'across' ? w.row : w.row + k;
+                    const cc = w.dir === 'across' ? w.col + k : w.col;
+                    w.cells.push(`${rr},${cc}`);
+                    grid[rr][cc].wordIds.push(w.id);
+                }
+            });
+
+            cwState.rows = rows;
+            cwState.cols = cols;
+            cwState.grid = grid;
+            cwState.placedWords = normalizedWords;
+
+            const firstAcross = normalizedWords.find(w => w.dir === 'across') || normalizedWords[0];
+            cwState.activeWordId = firstAcross.id;
+            cwState.activeDir = firstAcross.dir;
+            cwState.activeCell = `${firstAcross.row},${firstAcross.col}`;
+        }
+
+        function canPlaceWord(board, word, startR, startC, dir) {
+            let hasIntersection = false;
+            const beforeKey = dir === 'across' ? `${startR},${startC - 1}` : `${startR - 1},${startC}`;
+            const afterKey = dir === 'across' ? `${startR},${startC + word.length}` : `${startR + word.length},${startC}`;
+            if (board.has(beforeKey) || board.has(afterKey)) return false;
+
+            for (let i = 0; i < word.length; i++) {
+                const r = dir === 'across' ? startR : startR + i;
+                const c = dir === 'across' ? startC + i : startC;
+                const key = `${r},${c}`;
+                const existing = board.get(key);
+
+                if (existing) {
+                    if (existing !== word[i]) return false;
+                    hasIntersection = true;
+                } else {
+                    const sideA = dir === 'across' ? `${r - 1},${c}` : `${r},${c - 1}`;
+                    const sideB = dir === 'across' ? `${r + 1},${c}` : `${r},${c + 1}`;
+                    if (board.has(sideA) || board.has(sideB)) return false;
+                }
+            }
+            return hasIntersection;
+        }
+
+        function updateCrosswordGridDimensions() {
+            const wrapper = document.getElementById('crossword-scroll-wrapper');
+            const gridEl = document.getElementById('crossword-grid');
+            if (!wrapper || !gridEl || !cwState.cols) return;
+
+            const isMobile = window.innerWidth < 640;
+            const padding = isMobile ? 24 : 40;
+            const gap = isMobile ? 2 : 3;
+            const availableWidth = Math.max(240, wrapper.clientWidth - padding);
+            const rawSize = Math.floor((availableWidth - (cwState.cols - 1) * gap) / cwState.cols);
+
+            const minSize = isMobile ? 21 : 26;
+            const maxSize = isMobile ? 28 : 34;
+            const cellSize = Math.max(minSize, Math.min(maxSize, rawSize));
+
+            gridEl.style.setProperty('--cell-size', `${cellSize}px`);
+            gridEl.style.gridTemplateColumns = `repeat(${cwState.cols}, ${cellSize}px)`;
+        }
+
+        function renderCrossword() {
+            const gridEl = document.getElementById('crossword-grid');
+            updateCrosswordGridDimensions();
+
+            const activeWord = cwState.placedWords.find(w => w.id === cwState.activeWordId);
+            const activeCells = new Set(activeWord ? activeWord.cells : []);
+
+            let html = '';
+            for (let r = 0; r < cwState.rows; r++) {
+                for (let c = 0; c < cwState.cols; c++) {
+                    const cell = cwState.grid[r][c];
+                    const key = `${r},${c}`;
+
+                    if (!cell) {
+                        html += `<div class="cw-cell cw-cell-empty"></div>`;
+                        continue;
+                    }
+
+                    const val = cwState.userLetters[key] || '';
+                    const status = cwState.cellStatus[key];
+                    const isHighlighted = activeCells.has(key);
+
+                    let stateClasses = 'bg-white text-navy-900';
+                    if (status === 'correct') {
+                        stateClasses = 'bg-emerald-100 text-emerald-900 border-emerald-500';
+                    } else if (status === 'wrong') {
+                        stateClasses = 'bg-rose-100 text-rose-900 border-rose-500';
+                    } else if (isHighlighted) {
+                        stateClasses = 'bg-ocean-100 text-navy-900 border-ocean-400';
+                    }
+
+                    html += `
+                        <div class="cw-cell">
+                            ${cell.number ? `<span class="pointer-events-none absolute top-[1px] left-[2px] text-[8px] sm:text-[9px] font-extrabold leading-none text-slate-600 z-10">${cell.number}</span>` : ''}
+                            <input
+                                id="cw-input-${r}-${c}"
+                                type="text"
+                                maxlength="1"
+                                value="${val}"
+                                autocomplete="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                onclick="handleCellClick(${r}, ${c})"
+                                oninput="handleCellInput(event, ${r}, ${c})"
+                                onkeydown="handleCellKeyDown(event, ${r}, ${c})"
+                                class="cw-input ${stateClasses}"
+                            />
+                        </div>
+                    `;
+                }
+            }
+
+            gridEl.innerHTML = html;
+            renderClueLists();
+            updateActiveClueBanner();
+        }
+
+        function renderClueLists() {
+            const acrossList = document.getElementById('clues-across');
+            const downList = document.getElementById('clues-down');
+
+            const renderItem = (w) => {
+                const isSelected = w.id === cwState.activeWordId;
+                const isSolved = w.cells.every(key => cwState.userLetters[key] === getCellByKey(key).solution);
+
+                return `
+                    <li onclick="selectWord('${w.id}')" class="p-2.5 rounded-xl cursor-pointer transition flex items-start gap-2.5 ${isSelected ? 'bg-ocean-100/90 text-navy-900 font-semibold border border-ocean-300' : 'hover:bg-white text-slate-700'}">
+                        <span class="px-2 py-0.5 rounded-md text-xs font-extrabold shrink-0 ${isSolved ? 'bg-emerald-500 text-white' : (isSelected ? 'bg-ocean-600 text-white' : 'bg-slate-200 text-slate-700')}">
+                            ${w.number}
+                        </span>
+                        <span class="leading-snug ${isSolved ? 'line-through text-slate-400' : ''}">
+                            ${w.clue} <span class="text-[11px] text-slate-400 font-normal">(${w.answer.length})</span>
+                        </span>
+                    </li>
+                `;
+            };
+
+            acrossList.innerHTML = cwState.placedWords.filter(w => w.dir === 'across').map(renderItem).join('');
+            downList.innerHTML = cwState.placedWords.filter(w => w.dir === 'down').map(renderItem).join('');
+        }
+
+        function updateActiveClueBanner() {
+            const activeWord = cwState.placedWords.find(w => w.id === cwState.activeWordId);
+            if (!activeWord) return;
+            document.getElementById('active-clue-badge').innerText = `${activeWord.number} ${activeWord.dir === 'across' ? 'Waagerecht' : 'Senkrecht'}`;
+            document.getElementById('active-clue-text').innerText = activeWord.clue;
+        }
+
+        function getCellByKey(key) {
+            const [r, c] = key.split(',').map(Number);
+            return cwState.grid[r][c];
+        }
+
+        function handleCellClick(r, c) {
+            const cell = cwState.grid[r][c];
+            if (!cell) return;
+            const key = `${r},${c}`;
+
+            if (cwState.activeCell === key && cell.wordIds.length > 1) {
+                const otherId = cell.wordIds.find(id => id !== cwState.activeWordId);
+                if (otherId) {
+                    const otherWord = cwState.placedWords.find(w => w.id === otherId);
+                    cwState.activeWordId = otherWord.id;
+                    cwState.activeDir = otherWord.dir;
+                }
+            } else {
+                const preferred = cell.wordIds
+                    .map(id => cwState.placedWords.find(w => w.id === id))
+                    .find(w => w.dir === cwState.activeDir) || cwState.placedWords.find(w => w.id === cell.wordIds[0]);
+
+                cwState.activeWordId = preferred.id;
+                cwState.activeDir = preferred.dir;
+            }
+
+            cwState.activeCell = key;
+            renderCrossword();
+            focusCell(r, c);
+        }
+
+        function selectWord(wordId) {
+            const word = cwState.placedWords.find(w => w.id === wordId);
+            if (!word) return;
+            cwState.activeWordId = word.id;
+            cwState.activeDir = word.dir;
+            cwState.activeCell = `${word.row},${word.col}`;
+            renderCrossword();
+            focusCell(word.row, word.col);
+        }
+
+        function toggleActiveDirection() {
+            if (!cwState.activeCell) return;
+            const [r, c] = cwState.activeCell.split(',').map(Number);
+            const cell = cwState.grid[r][c];
+            if (cell && cell.wordIds.length > 1) {
+                const otherId = cell.wordIds.find(id => id !== cwState.activeWordId);
+                if (otherId) selectWord(otherId);
+            } else {
+                showToast('Dieses Feld gehört nur zu einem Wort.', 'info');
+            }
+        }
+
+        function focusCell(r, c) {
+            const el = document.getElementById(`cw-input-${r}-${c}`);
+            if (el) {
+                el.focus();
+                el.select();
+            }
+        }
+
+        function handleCellInput(event, r, c) {
+            const raw = event.target.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+            const char = raw.slice(-1);
+            const key = `${r},${c}`;
+
+            if (char) {
+                cwState.userLetters[key] = char;
+                delete cwState.cellStatus[key];
+                event.target.value = char;
+
+                evaluateCompletedWordsForCell(key);
+                renderCrossword();
+
+                const activeWord = cwState.placedWords.find(w => w.id === cwState.activeWordId);
+                if (activeWord) {
+                    const idx = activeWord.cells.indexOf(key);
+                    if (idx !== -1 && idx + 1 < activeWord.cells.length) {
+                        const [nr, nc] = activeWord.cells[idx + 1].split(',').map(Number);
+                        cwState.activeCell = `${nr},${nc}`;
+                        renderCrossword();
+                        focusCell(nr, nc);
+                        return;
+                    }
+                }
+                focusCell(r, c);
+            } else {
+                delete cwState.userLetters[key];
+                delete cwState.cellStatus[key];
+                renderCrossword();
+                focusCell(r, c);
+            }
+        }
+
+        function handleCellKeyDown(event, r, c) {
+            const key = `${r},${c}`;
+            const activeWord = cwState.placedWords.find(w => w.id === cwState.activeWordId);
+
+            if (event.key === 'Backspace') {
+                if (!cwState.userLetters[key] && activeWord) {
+                    const idx = activeWord.cells.indexOf(key);
+                    if (idx > 0) {
+                        const prevKey = activeWord.cells[idx - 1];
+                        delete cwState.userLetters[prevKey];
+                        delete cwState.cellStatus[prevKey];
+                        const [pr, pc] = prevKey.split(',').map(Number);
+                        cwState.activeCell = prevKey;
+                        renderCrossword();
+                        focusCell(pr, pc);
+                        event.preventDefault();
+                    }
+                }
+            } else if (event.key === 'ArrowRight') {
+                moveFocusByDelta(r, c, 0, 1);
+                event.preventDefault();
+            } else if (event.key === 'ArrowLeft') {
+                moveFocusByDelta(r, c, 0, -1);
+                event.preventDefault();
+            } else if (event.key === 'ArrowDown') {
+                moveFocusByDelta(r, c, 1, 0);
+                event.preventDefault();
+            } else if (event.key === 'ArrowUp') {
+                moveFocusByDelta(r, c, -1, 0);
+                event.preventDefault();
+            }
+        }
+
+        function moveFocusByDelta(r, c, dr, dc) {
+            let nr = r + dr;
+            let nc = c + dc;
+            while (nr >= 0 && nr < cwState.rows && nc >= 0 && nc < cwState.cols) {
+                if (cwState.grid[nr][nc]) {
+                    cwState.activeCell = `${nr},${nc}`;
+                    renderCrossword();
+                    focusCell(nr, nc);
+                    return;
+                }
+                nr += dr;
+                nc += dc;
+            }
+        }
+
+        // Prüft jedes Wort sofort, sobald es vollständig ausgefüllt wurde
+        function evaluateCompletedWordsForCell(changedKey) {
+            const cell = getCellByKey(changedKey);
+            if (!cell) return;
+
+            let wordSolvedFeedback = false;
+            let wordWrongFeedback = false;
+
+            cell.wordIds.forEach(wId => {
+                const word = cwState.placedWords.find(w => w.id === wId);
+                if (!word) return;
+
+                const isComplete = word.cells.every(k => Boolean(cwState.userLetters[k]));
+                if (!isComplete) return;
+
+                let allRight = true;
+                word.cells.forEach(k => {
+                    const expected = getCellByKey(k).solution;
+                    const actual = cwState.userLetters[k];
+                    if (actual === expected) {
+                        cwState.cellStatus[k] = 'correct';
+                    } else {
+                        allRight = false;
+                        if (cwState.cellStatus[k] !== 'correct') {
+                            cwState.cellStatus[k] = 'wrong';
+                        }
+                    }
+                });
+
+                if (allRight) {
+                    wordSolvedFeedback = true;
+                } else {
+                    wordWrongFeedback = true;
+                }
+            });
+
+            const allPuzzleSolved = cwState.placedWords.every(w =>
+                w.cells.every(k => cwState.userLetters[k] === getCellByKey(k).solution)
+            );
+
+            if (allPuzzleSolved) {
+                showToast('Glückwunsch! Du hast alle Begriffe im Kreuzworträtsel gelöst!', 'success');
+                if (!cwState.creditsShown) {
+                    cwState.creditsShown = true;
+                    launchConfetti();
+                    setTimeout(() => openCreditsModal(), 650);
+                }
+            } else if (wordSolvedFeedback) {
+                showToast('Richtig! Das Wort stimmt komplett.', 'success');
+            } else if (wordWrongFeedback) {
+                showToast('Noch nicht ganz – rote Buchstaben sind falsch.', 'error');
+            }
+        }
+
+        // Deckt einen ZUFÄLLIGEN Buchstaben auf – maximal bis 1/3 des gewählten Wortes gefüllt ist
+        function revealHintLetter() {
+            const activeWord = cwState.placedWords.find(w => w.id === cwState.activeWordId);
+            if (!activeWord) return;
+
+            const maxAllowedHints = Math.max(1, Math.floor(activeWord.answer.length / 3));
+            const currentRevealedCount = activeWord.cells.filter(k => Boolean(cwState.userLetters[k])).length;
+
+            if (currentRevealedCount >= maxAllowedHints) {
+                showToast(`Hinweis-Limit erreicht: Maximal ${maxAllowedHints} Buchstaben für dieses Wort.`, 'info');
+                return;
+            }
+
+            const missingKeys = activeWord.cells.filter(k => cwState.userLetters[k] !== getCellByKey(k).solution);
+            if (missingKeys.length === 0) {
+                showToast('Dieses Wort ist bereits vollständig gelöst!', 'info');
+                return;
+            }
+
+            const randomKey = missingKeys[Math.floor(Math.random() * missingKeys.length)];
+            cwState.userLetters[randomKey] = getCellByKey(randomKey).solution;
+            cwState.cellStatus[randomKey] = 'correct';
+
+            evaluateCompletedWordsForCell(randomKey);
+            renderCrossword();
+            showToast(`Zufälliger Buchstabe aufgedeckt (${currentRevealedCount + 1}/${maxAllowedHints}).`, 'info');
+        }
+
+        function resetCrossword() {
+            cwState.userLetters = {};
+            cwState.cellStatus = {};
+            cwState.creditsShown = false;
+            renderCrossword();
+            showToast('Kreuzworträtsel zurückgesetzt.', 'info');
+        }
+
+        // =========================================================================
+        // 3. MITWIRKENDE ANIMATION & KONFETTI
+        // =========================================================================
+        function launchConfetti() {
+            const colors = ['#0066ff', '#10b981', '#f59e0b', '#ec4899', '#38bdf8'];
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-xs';
+                const size = Math.floor(Math.random() * 7) + 6;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size * 1.4}px`;
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${(Math.random() * 2 + 2.2).toFixed(2)}s`;
+                piece.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 5000);
+            }
+        }
+
+        function openCreditsModal() {
+            const modal = document.getElementById('credits-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            replayCreditsAnimation();
+            lucide.createIcons();
+        }
+
+        function closeCreditsModal() {
+            const modal = document.getElementById('credits-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function replayCreditsAnimation() {
+            const roll = document.getElementById('credits-roll-content');
+            if (!roll) return;
+            roll.style.animation = 'none';
+            void roll.offsetWidth;
+            roll.style.animation = '';
+        }
+
+        // =========================================================================
+        // 4. TOAST & INITIALISIERUNG
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let bgClass = 'bg-navy-900 text-white';
+            let iconName = 'check-circle-2';
+            let iconColor = 'text-emerald-400';
+
+            if (type === 'error') {
+                bgClass = 'bg-rose-600 text-white';
+                iconName = 'alert-circle';
+                iconColor = 'text-rose-200';
+            } else if (type === 'info') {
+                bgClass = 'bg-ocean-600 text-white';
+                iconName = 'info';
+                iconColor = 'text-ocean-200';
+            }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold pointer-events-auto transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                localStorage.removeItem('ahoi_crossword_progress_v2');
+            } catch (e) {}
+            renderPdfCards();
+            buildCrosswordPuzzle();
+            renderCrossword();
+            lucide.createIcons();
+        });
+
+        window.addEventListener('resize', () => {
+            updateCrosswordGridDimensions();
+        });
+    </script>
+</body>
+</html>
