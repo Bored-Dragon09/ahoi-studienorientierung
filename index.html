@@ -70,15 +70,15 @@
             display: block;
             width: 100%;
             height: 100%;
-            padding: 2px 0 0 0;
+            padding: 1px 0 0 0;
             margin: 0;
             text-align: center;
             text-transform: uppercase;
             font-weight: 800;
-            font-size: clamp(0.72rem, calc(var(--cell-size, 26px) * 0.44), 0.95rem);
+            font-size: clamp(0.68rem, calc(var(--cell-size, 24px) * 0.44), 0.95rem);
             line-height: 1;
             border: 1px solid #cbd5e1;
-            border-radius: 0.35rem;
+            border-radius: 0.32rem;
             box-sizing: border-box;
             transition: all 0.15s ease;
             caret-color: #0066ff;
@@ -118,34 +118,31 @@
             animation: credits-scroll 14s linear forwards;
             will-change: transform;
         }
-        .credits-stage:hover .credits-roll {
-            animation-play-state: paused;
-        }
     </style>
 </head>
 <body class="min-h-full flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-ocean-500 selection:text-white">
 
     <!-- ==================== HEADER ==================== -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-navy-900 text-ocean-400 flex items-center justify-center shadow-md shadow-navy-900/10">
-                    <i data-lucide="compass" class="w-6 h-6"></i>
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-18 sm:h-20 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-navy-900 text-sky-400 flex items-center justify-center shadow-md shadow-navy-900/10 shrink-0">
+                    <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-display font-extrabold text-2xl tracking-tight text-navy-900">AHOI</span>
-                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-600 border border-ocean-200">Studienorientierung</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-navy-900">AHOI</span>
+                        <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-ocean-50 text-ocean-600 border border-ocean-200">Studienorientierung</span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Website für das Thema Studienorientierung</p>
+                    <p class="text-[11px] sm:text-sm text-slate-500 font-medium truncate">Website für das Thema Studienorientierung</p>
                 </div>
             </div>
 
-            <nav class="flex items-center gap-2">
-                <a href="#pdf-section" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+            <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a href="#pdf-section" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">
                     PDF-Materialien
                 </a>
-                <a href="#crossword-section" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ocean-50 text-ocean-700 hover:bg-ocean-100 border border-ocean-200 transition">
+                <a href="#crossword-section" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold bg-ocean-50 text-ocean-700 hover:bg-ocean-100 border border-ocean-200 transition whitespace-nowrap">
                     Kreuzworträtsel
                 </a>
             </nav>
@@ -160,27 +157,27 @@
 
         <!-- Intro-Banner -->
         <section class="hero-pattern text-white relative overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
                     <div class="max-w-2xl">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-ocean-100 text-xs font-semibold mb-4">
-                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-ocean-400"></i>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-ocean-100 text-[11px] sm:text-xs font-semibold mb-3 sm:mb-4">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-sky-400"></i>
                             <span>Informationen zur Studienorientierung</span>
                         </div>
-                        <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight mb-3">
+                        <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-snug sm:leading-tight mb-2.5 sm:mb-3">
                             Der passende Kurs für deine Informationen für dein Wunschstudium
                         </h1>
-                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        <p class="text-slate-300 text-sm sm:text-lg leading-relaxed">
                             Willkommen bei <strong class="text-white">der Gruppe AHOI</strong>! Entdecke unsere Info-PDFs und teste dein Wissen rund ums Studium im interaktiven Kreuzworträtsel.
                         </p>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-                        <a href="#pdf-section" class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-ocean-500 hover:bg-ocean-600 text-white font-semibold text-sm shadow-lg shadow-ocean-500/25 transition">
-                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto">
+                        <a href="#pdf-section" class="flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-ocean-500 hover:bg-ocean-600 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-ocean-500/25 transition">
+                            <i data-lucide="file-text" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             <span>4 Info-PDFs ansehen</span>
                         </a>
-                        <a href="#crossword-section" class="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-sm font-medium transition">
+                        <a href="#crossword-section" class="flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-xs sm:text-sm font-medium transition">
                             <i data-lucide="grid" class="w-4 h-4"></i>
                             <span>Zum Kreuzworträtsel</span>
                         </a>
@@ -190,36 +187,36 @@
         </section>
 
         <!-- ==================== 4 PDF-PLACEHOLDER SEKTION ==================== -->
-        <section id="pdf-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
-            <div class="mb-8">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold mb-2">
+        <section id="pdf-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12 pb-6 sm:pb-8">
+            <div class="mb-6 sm:mb-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-bold mb-2">
                     <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
                     <span>Informationsmaterialien</span>
                 </div>
-                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">
+                <h2 class="font-display text-xl sm:text-3xl font-extrabold text-navy-900">
                     PDF-Dokumente zur Studienorientierung
                 </h2>
-                <p class="text-slate-500 text-sm mt-1">
+                <p class="text-slate-500 text-xs sm:text-sm mt-1">
                     4 vorbereitete PDF-Platzhalter – tippe auf ein Dokument, um es direkt im PDF-Viewer zu öffnen.
                 </p>
             </div>
 
             <!-- 4 PDF-Karten Grid -->
-            <div id="pdf-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div id="pdf-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <!-- Dynamisch gerendert -->
             </div>
         </section>
 
         <!-- ==================== INTERAKTIVES KREUZWORTRÄTSEL ==================== -->
-        <section id="crossword-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-8 lg:p-10">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+        <section id="crossword-section" class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 sm:pb-20">
+            <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-8 lg:p-10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-100">
                     <div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200 text-xs font-bold mb-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200 text-[11px] sm:text-xs font-bold mb-2">
                             <i data-lucide="puzzle" class="w-3.5 h-3.5"></i>
                             <span>Interaktives Quiz</span>
                         </div>
-                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">
+                        <h2 class="font-display text-xl sm:text-3xl font-extrabold text-navy-900">
                             Studienorientierungs-Kreuzworträtsel
                         </h2>
                         <p class="text-slate-500 text-xs sm:text-sm mt-1">
@@ -228,33 +225,29 @@
                     </div>
 
                     <!-- Steuerungs-Buttons -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="revealHintLetter()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <button onclick="revealHintLetter()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0"></i>
                             <span>Zufalls-Tipp</span>
                         </button>
-                        <button onclick="openCreditsModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 border border-ocean-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-ocean-600"></i>
-                            <span>Mitwirkende</span>
-                        </button>
-                        <button onclick="resetCrossword()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <button onclick="resetCrossword()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
                             <span>Neu starten</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Aktiver Hinweis Banner -->
-                <div id="active-clue-banner" class="mb-6 p-3.5 sm:p-4 rounded-2xl bg-ocean-50/80 border border-ocean-200 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span id="active-clue-badge" class="px-2.5 py-1 rounded-lg bg-ocean-600 text-white text-xs font-extrabold shrink-0">
+                <div id="active-clue-banner" class="mb-5 sm:mb-6 p-3 sm:p-4 rounded-2xl bg-ocean-50/80 border border-ocean-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                    <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span id="active-clue-badge" class="px-2.5 py-1 rounded-lg bg-ocean-600 text-white text-[11px] sm:text-xs font-extrabold shrink-0">
                             1 Waagerecht
                         </span>
-                        <p id="active-clue-text" class="text-xs sm:text-sm font-semibold text-navy-900">
+                        <p id="active-clue-text" class="text-xs sm:text-sm font-semibold text-navy-900 leading-snug">
                             Klicke auf ein Feld im Gitter oder einen Hinweis, um zu starten.
                         </p>
                     </div>
-                    <button onclick="toggleActiveDirection()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-ocean-700 border border-ocean-200 text-xs font-bold shrink-0 transition cursor-pointer">
+                    <button onclick="toggleActiveDirection()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-ocean-700 border border-ocean-200 text-xs font-bold self-end sm:self-auto shrink-0 transition cursor-pointer">
                         Richtung wechseln
                     </button>
                 </div>
@@ -356,27 +349,27 @@
 
                 <div id="credits-roll-content" class="credits-roll text-center space-y-6 py-4">
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Projektgruppe</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Projektgruppe</p>
                         <p class="text-xl font-extrabold text-white mt-0.5">Gruppe AHOI</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Website erstellt & umgesetzt von</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Website erstellt & umgesetzt von</p>
                         <p class="text-base font-bold text-white mt-0.5">Jeremy</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Informationen zusammengestellt von</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Informationen zusammengestellt von</p>
                         <p class="text-sm font-semibold text-slate-200 mt-0.5">Tjorben</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Informationen gesammelt von</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Informationen gesammelt von</p>
                         <p class="text-sm font-semibold text-slate-200 mt-0.5">Florian, Jan, Fabian, Jaymian, Hannes & Karl</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Website-Ideen von</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Website-Ideen von</p>
                         <p class="text-sm font-semibold text-slate-200 mt-0.5">Hannes</p>
                     </div>
                     <div>
-                        <p class="text-[11px] uppercase tracking-widest text-ocean-400 font-bold">Kreuzworträtsel von</p>
+                        <p class="text-[11px] uppercase tracking-widest text-sky-400 font-bold">Kreuzworträtsel von</p>
                         <p class="text-sm font-semibold text-slate-200 mt-0.5">Karl</p>
                     </div>
                     <div class="pt-2">
@@ -410,8 +403,8 @@
                 title: 'Placeholder PDF 1 – Studienwahl-Leitfaden',
                 category: 'Orientierung',
                 description: 'Platzhalter für dein erstes PDF-Dokument (z. B. Übersicht zu Studienwahl-Tests und Interessenprofilen).',
-                pdfUrl: 'pdfsstudienwah4l.pdf',
-                fileName: 'pdfsstudienwah4l.pdf'
+                pdfUrl: '',
+                fileName: 'Placeholder_1_Studienwahl.pdf'
             },
             {
                 id: 'pdf-2',
@@ -419,8 +412,8 @@
                 title: 'Placeholder PDF 2 – Studiengänge & Abschlüsse',
                 category: 'Studiengänge',
                 description: 'Platzhalter für dein zweites PDF-Dokument (z. B. Unterschiede zwischen Universität, Fachhochschule, Bachelor und Master).',
-                pdfUrl: 'pdfsstudienwah3l.pdf',
-                fileName: 'pdfsstudienwah3l.pdf'
+                pdfUrl: '',
+                fileName: 'Placeholder_2_Studiengaenge.pdf'
             },
             {
                 id: 'pdf-3',
@@ -428,8 +421,8 @@
                 title: 'Placeholder PDF 3 – Bewerbung, Fristen & NC',
                 category: 'Bewerbung',
                 description: 'Platzhalter für dein drittes PDF-Dokument (z. B. Schritt-für-Schritt-Checkliste für deine Hochschulbewerbung).',
-                pdfUrl: 'pdfsstudienwahl.pdf',
-                fileName: 'pdfsstudienwahl.pdf'
+                pdfUrl: '',
+                fileName: 'Placeholder_3_Bewerbung.pdf'
             },
             {
                 id: 'pdf-4',
@@ -437,8 +430,8 @@
                 title: 'Placeholder PDF 4 – Finanzierung & Campusleben',
                 category: 'Finanzierung',
                 description: 'Platzhalter für dein viertes PDF-Dokument (z. B. Infos zu BAföG, Stipendien, Praktika und Campus-Alltag).',
-                pdfUrl: 'placeholderpdf1.pdf',
-                fileName: 'placeholderpdf1.pdf'
+                pdfUrl: '',
+                fileName: 'Placeholder_4_Finanzierung.pdf'
             }
         ];
 
@@ -491,31 +484,31 @@ ET`;
             grid.innerHTML = DEFAULT_PDF_SLOTS.map(slot => {
                 const isCustom = Boolean(slot.pdfUrl && slot.pdfUrl.trim() !== '');
                 return `
-                    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between group">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-4 sm:p-6 flex flex-col justify-between group">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 text-xs font-semibold border border-ocean-100">
+                            <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-ocean-50 text-ocean-700 text-[11px] sm:text-xs font-semibold border border-ocean-100">
                                     ${slot.category}
                                 </span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isCustom ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold ${isCustom ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
                                     ${isCustom ? 'Eigene PDF' : `Placeholder ${slot.slotNumber}`}
                                 </span>
                             </div>
 
-                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 group-hover:scale-105 transition">
-                                <i data-lucide="file-text" class="w-6 h-6"></i>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-105 transition">
+                                <i data-lucide="file-text" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                             </div>
 
-                            <h3 class="font-display text-lg font-bold text-navy-900 mb-2 group-hover:text-ocean-600 transition">
+                            <h3 class="font-display text-base sm:text-lg font-bold text-navy-900 mb-1.5 sm:mb-2 group-hover:text-ocean-600 transition">
                                 ${slot.title}
                             </h3>
-                            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed mb-6">
+                            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6">
                                 ${slot.description}
                             </p>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-100">
-                            <button onclick="openPdfModal('${slot.id}')" class="w-full py-3 px-4 rounded-xl bg-navy-900 hover:bg-ocean-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                        <div class="pt-3 sm:pt-4 border-t border-slate-100">
+                            <button onclick="openPdfModal('${slot.id}')" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-navy-900 hover:bg-ocean-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                                 <span>PDF öffnen</span>
                             </button>
@@ -761,13 +754,13 @@ ET`;
             if (!wrapper || !gridEl || !cwState.cols) return;
 
             const isMobile = window.innerWidth < 640;
-            const padding = isMobile ? 24 : 40;
+            const padding = isMobile ? 20 : 40;
             const gap = isMobile ? 2 : 3;
-            const availableWidth = Math.max(240, wrapper.clientWidth - padding);
+            const availableWidth = Math.max(220, wrapper.clientWidth - padding);
             const rawSize = Math.floor((availableWidth - (cwState.cols - 1) * gap) / cwState.cols);
 
-            const minSize = isMobile ? 21 : 26;
-            const maxSize = isMobile ? 28 : 34;
+            const minSize = isMobile ? 18 : 26;
+            const maxSize = isMobile ? 25 : 34;
             const cellSize = Math.max(minSize, Math.min(maxSize, rawSize));
 
             gridEl.style.setProperty('--cell-size', `${cellSize}px`);
